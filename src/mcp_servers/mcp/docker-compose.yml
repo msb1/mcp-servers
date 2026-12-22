@@ -16,6 +16,22 @@ services:
     volumes:
       - physlib_workspace:/workspace
 
+  lean-scratch-mcp:
+    profiles: ["lean-scratch"]
+    build:
+      context: .
+      dockerfile: Dockerfile.lean
+    entrypoint: ["python", "/usr/local/lib/lean_scratch_mcp_server.py"]
+    depends_on:
+      - lean-physlib-mcp
+    restart: unless-stopped
+    ports:
+      - "${MCP_BIND_IP:-127.0.0.1}:9083:9083"
+    environment:
+      LEAN_SCRATCH_MCP_TOKEN: "${LEAN_SCRATCH_MCP_TOKEN:-}"
+    volumes:
+      - physlib_workspace:/workspace
+
   ddgs-mcp:
     build:
       context: .
