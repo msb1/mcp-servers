@@ -7,7 +7,6 @@ RUN apt-get update \
     && mkdir -p /workspace \
     && chown mcp:mcp /workspace
 COPY --chmod=755 start-lean.sh /usr/local/bin/start-lean
-COPY lean_scratch_mcp_server.py /usr/local/lib/lean_scratch_mcp_server.py
 USER mcp
 WORKDIR /workspace
 ENTRYPOINT ["/usr/local/bin/start-lean"]

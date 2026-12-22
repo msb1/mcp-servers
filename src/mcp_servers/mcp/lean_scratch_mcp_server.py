@@ -1,6 +1,5 @@
 """Write agent-provided Lean sources into the shared Physlib scratch folder."""
 
-import os
 import re
 from pathlib import Path
 from tempfile import NamedTemporaryFile
@@ -8,7 +7,6 @@ from typing import Annotated
 
 from fastmcp import FastMCP
 from fastmcp.exceptions import ToolError
-from fastmcp.server.auth.providers.jwt import StaticTokenVerifier
 from pydantic import BaseModel, Field
 
 PROJECT_ROOT = Path("/workspace/physlib")
@@ -55,12 +53,7 @@ def write_scratch(
 
 
 def main() -> None:
-    token = os.environ.get("LEAN_SCRATCH_MCP_TOKEN", "").strip()
-    if not token:
-        raise SystemExit("Set LEAN_SCRATCH_MCP_TOKEN to start the scratch writer.")
-
-    auth = StaticTokenVerifier(tokens={token: {"client_id": "lean-scratch"}})
-    server = FastMCP("lean-scratch-mcp", auth=auth)
+    server = FastMCP("lean-scratch-mcp")
     server.tool(name="lean_write_scratch")(write_scratch)
     server.run(transport="http", host="0.0.0.0", port=9083)
 
