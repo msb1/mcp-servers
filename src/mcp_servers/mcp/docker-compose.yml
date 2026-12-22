@@ -1,0 +1,36 @@
+services:
+  lean-physlib-mcp:
+    build:
+      context: .
+      dockerfile: Dockerfile.lean
+    container_name: lean-physlib-mcp
+    restart: unless-stopped
+    ports:
+      - "${MCP_BIND_IP:-0.0.0.0}:9081:9081"
+    environment:
+      PHYSLIB_REVISION: "${PHYSLIB_REVISION:-}"
+      LEAN_PROJECT_PATH: /workspace/physlib
+      LEAN_MCP_DISABLED_TOOLS: ""
+      LEAN_REPL: "true"
+      LEAN_LSP_MCP_TOKEN: "${LEAN_LSP_MCP_TOKEN:-}"
+    volumes:
+      - physlib_workspace:/workspace
+
+  ddgs-mcp:
+    build:
+      context: .
+      dockerfile: Dockerfile.ddgs
+    container_name: ddgs-mcp
+    restart: unless-stopped
+    ports:
+      - "${MCP_BIND_IP:-0.0.0.0}:9082:9082"
+    environment:
+      DDGS_MCP_HOST: "0.0.0.0"
+      DDGS_MCP_PORT: "9082"
+      DDGS_MIN_DELAY: "1.5"
+      DDGS_MAX_DELAY: "4.0"
+      DDGS_PLAYWRIGHT_URL: "${DDGS_PLAYWRIGHT_URL-ws://192.168.1.50:8050/}"
+      DDGS_PLAYWRIGHT_HOSTS: "${DDGS_PLAYWRIGHT_HOSTS-www.w3.org}"
+
+volumes:
+  physlib_workspace:

@@ -1,0 +1,116 @@
+Health Check
+
+curl -s -X POST "$MCP_URL" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  ${AUTH_HEADER:+-H "$AUTH_HEADER"} \
+  -d '{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "ping"
+  }'
+
+Step A: Initialize and capture the Session ID
+
+SESSION_ID=$(curl -s -i -X POST "$MCP_URL" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  ${AUTH_HEADER:+-H "$AUTH_HEADER"} \
+  -d '{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "initialize",
+    "params": { "protocolVersion": "2024-11-05",
+      "capabilities": {},
+      "clientInfo": {"name": "curl-client", "version": "1.0.0"}
+    }
+  }' | grep -i "^mcp-session-id:" | awk '{print $2}' | tr -d '\r')
+
+echo "Session ID: $SESSION_ID"
+
+Step B: Acknowledge initialization and list tools
+
+# Send initialized notification
+curl -s -X POST "$MCP_URL" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -H "mcp-session-id: $SESSION_ID" \
+  ${AUTH_HEADER:+-H "$AUTH_HEADER"} \
+  -d '{"jsonrpc": "2.0", "method": "notifications/initialized"}' > /dev/null
+
+# Fetch the tools list
+curl -s -X POST "$MCP_URL" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -H "mcp-session-id: $SESSION_ID" \
+  ${AUTH_HEADER:+-H "$AUTH_HEADER"} \
+  -d '{
+    "jsonrpc": "2.0",
+    "id": 2,
+    "method": "tools/list"
+  }'
+
+========== Local Host MCP Server ============
+
+Health Check
+
+curl -s -X POST "http://192.168.1.50:9082/mcp" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "initialize",
+    "params": {
+      "protocolVersion": "2024-11-05",
+      "capabilities": {},
+      "clientInfo": {"name": "healthcheck", "version": "1.0.0"}
+    }
+  }'
+
+
+curl -s -X POST "http://192.168.1.50:9082/mcp" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "ping"
+  }'
+
+Step A: Initialize and capture the Session ID
+
+SESSION_ID=$(curl -s -i -X POST "http://192.168.1.50:9082/mcp" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "initialize",
+    "params": { "protocolVersion": "2024-11-05",
+      "capabilities": {},
+      "clientInfo": {"name": "curl-client", "version": "1.0.0"}
+    }
+  }' | grep -i "^mcp-session-id:" | awk '{print $2}' | tr -d '\r')
+
+echo "Session ID: $SESSION_ID"
+
+Step B: Acknowledge initialization and list tools
+
+# Send initialized notification
+curl -s -X POST "http://192.168.1.50:9082/mcp" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -H "mcp-session-id: $SESSION_ID" \
+  -d '{"jsonrpc": "2.0", "method": "notifications/initialized"}' > /dev/null
+
+# Fetch the tools list
+curl -s -X POST "http://192.168.1.50:9082/mcp" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -H "mcp-session-id: $SESSION_ID" \
+  -d '{
+    "jsonrpc": "2.0",
+    "id": 2,
+    "method": "tools/list"
+  }'

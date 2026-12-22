@@ -1,0 +1,86 @@
+{
+    "jsonrpc": "2.0",
+    "id": 2,
+    "result": {
+        "tools": [
+            {
+                "_meta": {
+                    "fastmcp": {
+                        "tags": []
+                    }
+                },
+                "description": "Search the web using ddgs metasearch with randomized rate-limit spacing.\nReturns titles, URLs, and snippets.",
+                "inputSchema": {
+                    "properties": {
+                        "query": {
+                            "type": "string"
+                        },
+                        "max_results": {
+                            "default": 5,
+                            "type": "integer"
+                        }
+                    },
+                    "required": [
+                        "query"
+                    ],
+                    "type": "object",
+                    "additionalProperties": false
+                },
+                "name": "search",
+                "outputSchema": {
+                    "type": "object",
+                    "additionalProperties": true
+                },
+                "title": "Search"
+            },
+            {
+                "_meta": {
+                    "fastmcp": {
+                        "tags": []
+                    }
+                },
+                "description": "Fetch a webpage or PDF URL using primp (Chrome TLS impersonation)\nwith randomized rate-limit spacing. For PDFs, supply a query to select\nup to 12 pages using TOC-guided BM25. Supply related terms in expansion_terms.\nWithout a query or expansion terms, return the first pages containing text.",
+                "inputSchema": {
+                    "properties": {
+                        "url": {
+                            "type": "string"
+                        },
+                        "max_chars": {
+                            "default": 10000,
+                            "type": "integer"
+                        },
+                        "query": {
+                            "default": "",
+                            "type": "string"
+                        },
+                        "expansion_terms": {
+                            "anyOf": [
+                                {
+                                    "items": {
+                                        "type": "string"
+                                    },
+                                    "type": "array"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "default": null
+                        }
+                    },
+                    "required": [
+                        "url"
+                    ],
+                    "type": "object",
+                    "additionalProperties": false
+                },
+                "name": "fetch_content",
+                "outputSchema": {
+                    "type": "object",
+                    "additionalProperties": true
+                },
+                "title": "Fetch Content"
+            }
+        ]
+    }
+}

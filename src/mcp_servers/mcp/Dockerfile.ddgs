@@ -1,0 +1,7 @@
+FROM python:3.12-slim
+WORKDIR /app
+COPY requirements-ddgs.txt .
+RUN pip install --no-cache-dir -r requirements-ddgs.txt && pip check
+COPY ddgs_mcp_server.py browser_fetch.py ./
+USER 65534:65534
+CMD ["python", "-u", "ddgs_mcp_server.py"]

@@ -1,0 +1,7 @@
+**
+!Dockerfile.lean
+!Dockerfile.ddgs
+!start-lean.sh
+!requirements-ddgs.txt
+!ddgs_mcp_server.py
+!browser_fetch.py
